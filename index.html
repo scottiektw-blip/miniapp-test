@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- mobile-first: render at the device's own width, no zoom -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chopper Mini App — Probe</title>
+  <!-- Telegram's Mini App SDK: if this is really running inside Telegram,
+       window.Telegram.WebApp will be populated. -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: -apple-system, system-ui, sans-serif;
+      /* use Telegram's theme colors when present, fall back otherwise */
+      background: var(--tg-theme-bg-color, #111);
+      color: var(--tg-theme-text-color, #eee);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px; box-sizing: border-box; text-align: center;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 16px; }
+    .ok { color: #28c76f; font-weight: 700; }
+    .bad { color: #ff6b6b; font-weight: 700; }
+    code { background: rgba(127,127,127,.2); padding: 2px 6px; border-radius: 6px; }
+    .row { margin: 6px 0; font-size: .95rem; }
+    button {
+      margin-top: 20px; padding: 12px 20px; font-size: 1rem;
+      border: 0; border-radius: 10px; cursor: pointer;
+      background: var(--tg-theme-button-color, #2ea6ff);
+      color: var(--tg-theme-button-text-color, #fff);
+    }
+  </style>
+</head>
+<body>
+  <h1>🦌 Chopper Mini App — Probe</h1>
+  <div id="status" class="row">checking…</div>
+  <div id="ctx"></div>
+  <button id="hap">Tap test (haptic)</button>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const status = document.getElementById('status');
+    const ctx = document.getElementById('ctx');
+
+    if (tg && tg.initData !== undefined) {
+      tg.ready();
+      tg.expand(); // fill the available height
+      status.innerHTML = '<span class="ok">✅ Running INSIDE Telegram as a Mini App</span>';
+      ctx.innerHTML = [
+        ['Platform', tg.platform],
+        ['Telegram ver', tg.version],
+        ['Color scheme', tg.colorScheme],
+        ['Viewport', Math.round(tg.viewportHeight) + 'px tall'],
+        ['Screen', window.innerWidth + ' × ' + window.innerHeight + ' px'],
+      ].map(([k, v]) => `<div class="row">${k}: <code>${v}</code></div>`).join('');
+      document.getElementById('hap').onclick = () => {
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+        tg.showPopup ? tg.showPopup({ message: 'Mini App is fully alive 🎉' })
+                     : alert('Mini App is fully alive 🎉');
+      };
+    } else {
+      status.innerHTML = '<span class="bad">⚠️ Opened as a plain web page (not inside Telegram)</span>';
+      ctx.innerHTML = `<div class="row">Screen: <code>${window.innerWidth} × ${window.innerHeight} px</code></div>`;
+      document.getElementById('hap').onclick = () => alert('Not in Telegram — opened in a normal browser.');
+    }
+  </script>
+</body>
+</html>
